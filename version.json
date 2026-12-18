@@ -1,0 +1,8 @@
+{
+  "versionCode": 4,
+  "versionName": "1.2.1",
+  "apkUrl": "https://raw.githubusercontent.com/seenByYx/fein-health/main/FeinHealth.apk.b64",
+  "encoding": "base64",
+  "sha256": "97b6ea2a548e5d3efd495ecfc433c6e88d736c76cec132f16267640d1d7c3cc3",
+  "notes": "In-app updates from GitHub, sleep/wake targets (bed 11 PM, wake 7 AM) with wind-down and wake-up reminders, smart meal shifting."
+}

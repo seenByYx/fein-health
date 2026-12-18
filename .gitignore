@@ -1,0 +1,5 @@
+build/
+*.apk
+# Never commit the signing key or its password.
+keystore/
+signing.properties
