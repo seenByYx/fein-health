@@ -3,7 +3,6 @@ package com.fein.health;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
@@ -25,6 +24,7 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.NumberPicker;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -63,6 +63,10 @@ public class MainActivity extends Activity {
 
     interface MsCallback {
         void onPicked(long ms);
+    }
+
+    interface TimeCallback {
+        void onTime(String hhmm);
     }
 
     @Override
@@ -823,7 +827,7 @@ public class MainActivity extends Activity {
         LinearLayout about = card();
         about.addView(text("About", 16, TEXT, true));
         spacer(about, 4);
-        about.addView(text("Fein Health v1.2.1 — made only for " + name() + ".\n\n"
+        about.addView(text("Fein Health v1.2.2 — made only for " + name() + ".\n\n"
                 + "Plan: 3 Kerala meals + 2 snacks daily, protein every meal, "
                 + "water through the day, 7–9 hours sleep, weigh weekly. "
                 + "Target gain about 0.25–0.5 kg/week once eating is consistent.\n\n"
@@ -940,22 +944,16 @@ public class MainActivity extends Activity {
         Runnable updateDur = () -> dur.setText("Sleep length: "
                 + Db.fmtDuration(Db.targetSleepMinutes(
                 Db.minutesOf(bed[0]), Db.minutesOf(wake[0]))));
-        bedBtn.setOnClickListener(v -> {
-            String[] p = bed[0].split(":");
-            new TimePickerDialog(this, (view, h, m) -> {
-                bed[0] = String.format(Locale.US, "%02d:%02d", h, m);
-                bedBtn.setText("Bed time: " + fmtClock(bed[0]));
-                updateDur.run();
-            }, Integer.parseInt(p[0]), Integer.parseInt(p[1]), false).show();
-        });
-        wakeBtn.setOnClickListener(v -> {
-            String[] p = wake[0].split(":");
-            new TimePickerDialog(this, (view, h, m) -> {
-                wake[0] = String.format(Locale.US, "%02d:%02d", h, m);
-                wakeBtn.setText("Wake time: " + fmtClock(wake[0]));
-                updateDur.run();
-            }, Integer.parseInt(p[0]), Integer.parseInt(p[1]), false).show();
-        });
+        bedBtn.setOnClickListener(v -> pickTime("Bed time", bed[0], hhmm -> {
+            bed[0] = hhmm;
+            bedBtn.setText("Bed time: " + fmtClock(bed[0]));
+            updateDur.run();
+        }));
+        wakeBtn.setOnClickListener(v -> pickTime("Wake time", wake[0], hhmm -> {
+            wake[0] = hhmm;
+            wakeBtn.setText("Wake time: " + fmtClock(wake[0]));
+            updateDur.run();
+        }));
         body.addView(bedBtn);
         spacer(body, 8);
         body.addView(wakeBtn);
@@ -997,13 +995,10 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tlp.topMargin = dp(8);
         timeBtn.setLayoutParams(tlp);
-        timeBtn.setOnClickListener(v -> {
-            String[] p = time[0].split(":");
-            new TimePickerDialog(this, (view, h, m) -> {
-                time[0] = String.format(Locale.US, "%02d:%02d", h, m);
-                timeBtn.setText("Time: " + fmtClock(time[0]));
-            }, Integer.parseInt(p[0]), Integer.parseInt(p[1]), false).show();
-        });
+        timeBtn.setOnClickListener(v -> pickTime("Meal time", time[0], hhmm -> {
+            time[0] = hhmm;
+            timeBtn.setText("Time: " + fmtClock(time[0]));
+        }));
         body.addView(timeBtn);
         CheckBox protein = new CheckBox(this);
         protein.setText("Had protein (egg / chicken / dal / kadala / peanuts)");
@@ -1238,16 +1233,127 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    /**
+     * Custom time picker with big AM/PM buttons. The stock Android
+     * TimePickerDialog AM/PM toggle is tiny and unreliable on many phones,
+     * which made switching AM/PM confusing.
+     */
+    private void pickTime(String title, String initialHhmm, TimeCallback cb) {
+        int h24 = 12;
+        int minute = 0;
+        try {
+            String[] p = initialHhmm.split(":");
+            h24 = Integer.parseInt(p[0]);
+            minute = Integer.parseInt(p[1]);
+        } catch (Exception ignored) {
+        }
+        final boolean[] pm = {h24 >= 12};
+        int h12 = h24 % 12 == 0 ? 12 : h24 % 12;
+
+        LinearLayout body = dialogBody();
+        TextView preview = text("", 26, ACCENT, true);
+        preview.setGravity(Gravity.CENTER);
+        body.addView(preview);
+        spacer(body, 6);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+
+        NumberPicker hourPicker = new NumberPicker(this);
+        hourPicker.setMinValue(1);
+        hourPicker.setMaxValue(12);
+        hourPicker.setValue(h12);
+        hourPicker.setWrapSelectorWheel(true);
+
+        TextView colon = text(":", 24, TEXT, true);
+        colon.setPadding(dp(4), 0, dp(4), 0);
+
+        NumberPicker minutePicker = new NumberPicker(this);
+        minutePicker.setMinValue(0);
+        minutePicker.setMaxValue(59);
+        minutePicker.setValue(minute);
+        minutePicker.setWrapSelectorWheel(true);
+        minutePicker.setFormatter(v -> String.format(Locale.US, "%02d", v));
+
+        LinearLayout ampm = new LinearLayout(this);
+        ampm.setOrientation(LinearLayout.VERTICAL);
+        Button amBtn = ghostButton("AM");
+        Button pmBtn = ghostButton("PM");
+        LinearLayout.LayoutParams ampmLp = new LinearLayout.LayoutParams(
+                dp(76), ViewGroup.LayoutParams.WRAP_CONTENT);
+        ampmLp.leftMargin = dp(14);
+        amBtn.setLayoutParams(ampmLp);
+        LinearLayout.LayoutParams pmLp = new LinearLayout.LayoutParams(
+                dp(76), ViewGroup.LayoutParams.WRAP_CONTENT);
+        pmLp.leftMargin = dp(14);
+        pmLp.topMargin = dp(8);
+        pmBtn.setLayoutParams(pmLp);
+        ampm.addView(amBtn);
+        ampm.addView(pmBtn);
+
+        Runnable refresh = () -> {
+            styleAmPm(amBtn, !pm[0]);
+            styleAmPm(pmBtn, pm[0]);
+            preview.setText(fmtClock(Db.hhmmFrom12(
+                    hourPicker.getValue(), minutePicker.getValue(), pm[0])));
+        };
+        amBtn.setOnClickListener(v -> {
+            pm[0] = false;
+            refresh.run();
+        });
+        pmBtn.setOnClickListener(v -> {
+            pm[0] = true;
+            refresh.run();
+        });
+        hourPicker.setOnValueChangedListener((picker, oldV, newV) -> refresh.run());
+        minutePicker.setOnValueChangedListener((picker, oldV, newV) -> refresh.run());
+
+        row.addView(hourPicker);
+        row.addView(colon);
+        row.addView(minutePicker);
+        row.addView(ampm);
+        body.addView(row);
+        spacer(body, 4);
+        TextView hint = text("Scroll hour and minute, tap AM or PM.",
+                12, MUTED, false);
+        hint.setGravity(Gravity.CENTER);
+        body.addView(hint);
+        refresh.run();
+
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(body)
+                .setPositiveButton("Set time", (d, w) -> cb.onTime(
+                        Db.hhmmFrom12(hourPicker.getValue(),
+                                minutePicker.getValue(), pm[0])))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void styleAmPm(Button b, boolean selected) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(selected ? ACCENT : CARD2);
+        bg.setCornerRadius(dp(12));
+        b.setBackground(bg);
+        b.setTextColor(selected ? Color.parseColor("#06251A") : TEXT);
+        b.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+    }
+
     private void pickDateTime(long initialMs, MsCallback cb) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(initialMs);
         new DatePickerDialog(this, (view, y, mo, da) -> {
-            new TimePickerDialog(this, (v2, h, mi) -> {
+            String initial = String.format(Locale.US, "%02d:%02d",
+                    c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
+            pickTime("Time", initial, hhmm -> {
+                String[] p = hhmm.split(":");
                 Calendar picked = Calendar.getInstance();
-                picked.set(y, mo, da, h, mi, 0);
+                picked.set(y, mo, da, Integer.parseInt(p[0]),
+                        Integer.parseInt(p[1]), 0);
                 picked.set(Calendar.MILLISECOND, 0);
                 cb.onPicked(picked.getTimeInMillis());
-            }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show();
+            });
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
     }
 

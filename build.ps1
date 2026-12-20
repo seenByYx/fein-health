@@ -29,7 +29,7 @@ Write-Host "== compile resources =="
 & "$BT\aapt2.exe" link -o "$Build\base.apk" -I $AndroidJar `
     --manifest app\src\main\AndroidManifest.xml --java "$Build\gen" `
     --min-sdk-version 26 --target-sdk-version 34 `
-    --version-code 4 --version-name 1.2.1 "$Build\compiled.zip"
+    --version-code 5 --version-name 1.2.2 "$Build\compiled.zip"
 
 Write-Host "== compile java =="
 $sources = Get-ChildItem -Recurse -Filter *.java app\src\main\java, "$Build\gen" |

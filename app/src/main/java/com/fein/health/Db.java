@@ -102,6 +102,13 @@ public class Db extends SQLiteOpenHelper {
         return "obese range";
     }
 
+    /** 12-hour picker values to stored 24-hour "HH:mm". */
+    public static String hhmmFrom12(int hour12, int minute, boolean pm) {
+        int h = hour12 % 12;
+        if (pm) h += 12;
+        return String.format(java.util.Locale.US, "%02d:%02d", h, minute);
+    }
+
     /** Planned sleep length from bed/wake targets (handles crossing midnight). */
     public static int targetSleepMinutes(int bedMinutes, int wakeMinutes) {
         int diff = wakeMinutes - bedMinutes;

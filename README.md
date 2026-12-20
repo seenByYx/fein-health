@@ -4,7 +4,7 @@ A personal Android app made only for Fein, to track eating, sleeping,
 weight and water while gaining healthy weight and muscle.
 
 - Package: `com.fein.health`
-- Version: 1.2.1 (versionCode 4)
+- Version: 1.2.2 (versionCode 5)
 - Min Android: 8.0 (API 26), target Android 14 (API 34)
 - **Private by design.** No account, no analytics. All health data is stored
   in a local SQLite database on the phone and never sent anywhere. Internet
@@ -75,7 +75,7 @@ directly — and run):
 ```
 
 The build compiles resources with aapt2, compiles Java, runs
-`tests/LogicTest.java` (44 checks), dexes with d8, zipaligns and signs.
+`tests/LogicTest.java` (50 checks), dexes with d8, zipaligns and signs.
 
 ## Signing key — keep it safe
 

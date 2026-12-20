@@ -77,6 +77,12 @@ public class LogicTest {
         eq(Updater.isNewer(3, 2), true, "update newer");
         eq(Updater.isNewer(2, 2), false, "update same");
         eq(Updater.isNewer(1, 2), false, "update older");
+        eq(Db.hhmmFrom12(12, 0, false), "00:00", "12 AM = midnight");
+        eq(Db.hhmmFrom12(12, 30, true), "12:30", "12 PM = noon");
+        eq(Db.hhmmFrom12(1, 5, true), "13:05", "1 PM");
+        eq(Db.hhmmFrom12(11, 0, true), "23:00", "11 PM bedtime");
+        eq(Db.hhmmFrom12(7, 0, false), "07:00", "7 AM wake");
+        eq(Db.hhmmFrom12(8, 30, true), "20:30", "8:30 PM dinner");
         System.out.println("LogicTest: " + checks + " checks passed");
     }
 }

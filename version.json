@@ -1,8 +1,8 @@
 {
-  "versionCode": 4,
-  "versionName": "1.2.1",
+  "versionCode": 5,
+  "versionName": "1.2.2",
   "apkUrl": "https://raw.githubusercontent.com/seenByYx/fein-health/main/FeinHealth.apk.b64",
   "encoding": "base64",
-  "sha256": "97b6ea2a548e5d3efd495ecfc433c6e88d736c76cec132f16267640d1d7c3cc3",
-  "notes": "In-app updates from GitHub, sleep/wake targets (bed 11 PM, wake 7 AM) with wind-down and wake-up reminders, smart meal shifting."
+  "sha256": "739883d723de57b18d7f5c2b71680dc770da01eaf15480a059972721f1e5ec7d",
+  "notes": "Fixed time picker: clear 1-12 hour with big AM/PM buttons (no more 21-hour clock)."
 }
